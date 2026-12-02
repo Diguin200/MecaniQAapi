@@ -17,30 +17,35 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 @Service
+@org.springframework.transaction.annotation.Transactional(readOnly = true)
 public class PedidoPecasService {
 
+    private final PedidoPecasMapper mapper;
     private final PedidoPecasRepository pedidoRepository;
     private final PecaRepository pecaRepository;
 
     public PedidoPecasService(PedidoPecasRepository pedidoRepository,
-                              PecaRepository pecaRepository) {
+                              PecaRepository pecaRepository, PedidoPecasMapper mapper) {
+        this.mapper = mapper;
         this.pedidoRepository = pedidoRepository;
         this.pecaRepository = pecaRepository;
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public PedidoPecasDTO criar() {
         PedidoPecas pedido = pedidoRepository.save(new PedidoPecas(null));
         return paraDTO(pedido);
     }
 
     public List<PedidoPecasDTO> listar() {
-        return pedidoRepository.findAll().stream().map(this::paraDTO).toList();
+        return pedidoRepository.findAllByOrderByIdAsc().stream().map(this::paraDTO).toList();
     }
 
     public PedidoPecasDTO buscarPorId(Long id) {
         return paraDTO(buscarEntidade(id));
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public PedidoPecasDTO adicionarItem(Long id, ItemPedidoDTO dto) {
         if (dto == null
                 || dto.getCodigoPeca() == null
@@ -59,24 +64,27 @@ public class PedidoPecasService {
         } catch (IllegalArgumentException e) {
             throw new DadosInvalidosException(e.getMessage());
         }
-        pedidoRepository.update(id, pedido);
+        pedidoRepository.save(pedido);
         return paraDTO(pedido);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public PedidoPecasDTO atualizarStatus(Long id, PedidoPecasDTO dto) {
         if (dto == null || dto.getStatus() == null) {
             throw new DadosInvalidosException("O status é obrigatório.");
         }
         PedidoPecas pedido = buscarEntidade(id);
         pedido.setStatus(dto.getStatus());
-        pedidoRepository.update(id, pedido);
+        pedidoRepository.save(pedido);
         return paraDTO(pedido);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public void excluir(Long id) {
-        if (!pedidoRepository.deleteById(id)) {
+        if (!pedidoRepository.existsById(id)) {
             throw new PedidoPecasNaoEncontradoException(id);
         }
+        pedidoRepository.deleteById(id);
     }
 
     private PedidoPecas buscarEntidade(Long id) {
@@ -85,7 +93,7 @@ public class PedidoPecasService {
     }
 
     private PedidoPecasDTO paraDTO(PedidoPecas pedido) {
-        PedidoPecasDTO dto = PedidoPecasMapper.paraDTO(pedido);
+        PedidoPecasDTO dto = mapper.paraDTO(pedido);
         dto.setValorTotal(calcularValorTotal(pedido));
         return dto;
     }

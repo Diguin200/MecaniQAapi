@@ -1,62 +1,73 @@
 package desenvolvimento.mecaniqa_api.service;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
 import desenvolvimento.mecaniqa_api.dto.ServicoDTO;
 import desenvolvimento.mecaniqa_api.exception.DadosInvalidosException;
 import desenvolvimento.mecaniqa_api.exception.ServicoNaoEncontradoException;
 import desenvolvimento.mecaniqa_api.mapper.ServicoMapper;
 import desenvolvimento.mecaniqa_api.model.Servico;
 import desenvolvimento.mecaniqa_api.repository.ServicoRepository;
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.UUID;
-import org.springframework.stereotype.Service;
 
 @Service
+@org.springframework.transaction.annotation.Transactional(readOnly = true)
 public class ServicoService {
 
+    private final ServicoMapper mapper;
     private final ServicoRepository repository;
 
-    public ServicoService(ServicoRepository repository) {
+    public ServicoService(ServicoRepository repository, ServicoMapper mapper) {
+        this.mapper = mapper;
         this.repository = repository;
     }
 
     public List<ServicoDTO> listarTodos() {
-        return repository.findAll().stream().map(ServicoMapper::paraDTO).toList();
+        return repository.findAllByOrderByNomeAsc().stream().map(mapper::paraDTO).toList();
     }
 
     public ServicoDTO buscarPorCodigo(String codigo) {
         Servico servico = repository.findById(codigo)
                 .orElseThrow(() -> new ServicoNaoEncontradoException(codigo));
-        return ServicoMapper.paraDTO(servico);
+        return mapper.paraDTO(servico);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public ServicoDTO cadastrar(ServicoDTO dto) {
         validar(dto);
-        Servico servico = ServicoMapper.paraEntidade(dto);
+        Servico servico = mapper.paraEntidade(dto);
         LocalDateTime agora = LocalDateTime.now().withNano(0);
-        servico.setCodigo(UUID.randomUUID().toString());
+        servico.setCodigo(null);
         servico.setDataCadastro(agora);
         servico.setDataAtualizacao(agora);
-        return ServicoMapper.paraDTO(repository.save(servico));
+        return mapper.paraDTO(repository.save(servico));
     }
 
-    public ServicoDTO atualizar(String codigo, ServicoDTO dto) {
-        validar(dto);
-        if (repository.findById(codigo).isEmpty()) {
-            throw new ServicoNaoEncontradoException(codigo);
-        }
-        Servico servico = ServicoMapper.paraEntidade(dto);
-        servico.setCodigo(codigo);
-        servico.setDataAtualizacao(LocalDateTime.now().withNano(0));
-        repository.update(codigo, servico);
-        return buscarPorCodigo(codigo);
-    }
+   @org.springframework.transaction.annotation.Transactional
+public ServicoDTO atualizar(String codigo, ServicoDTO dto) {
+    validar(dto);
 
+    Servico anterior = repository.findById(codigo)
+            .orElseThrow(() -> new ServicoNaoEncontradoException(codigo));
+
+    Servico servico = mapper.paraEntidade(dto);
+    servico.setCodigo(codigo);
+    servico.setDataCadastro(anterior.getDataCadastro());
+    servico.setDataAtualizacao(LocalDateTime.now().withNano(0));
+
+    repository.save(servico);
+    return buscarPorCodigo(codigo);
+}
+
+    @org.springframework.transaction.annotation.Transactional
     public void excluir(String codigo) {
-        if (!repository.deleteById(codigo)) {
+        if (!repository.existsById(codigo)) {
             throw new ServicoNaoEncontradoException(codigo);
         }
+        repository.deleteById(codigo);
     }
 
     private void validar(ServicoDTO dto) {

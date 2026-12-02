@@ -9,54 +9,60 @@ import desenvolvimento.mecaniqa_api.repository.PecaRepository;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 @Service
+@org.springframework.transaction.annotation.Transactional(readOnly = true)
 public class PecaService {
 
+    private final PecaMapper mapper;
     private final PecaRepository repository;
 
-    public PecaService(PecaRepository repository) {
+    public PecaService(PecaRepository repository, PecaMapper mapper) {
+        this.mapper = mapper;
         this.repository = repository;
     }
 
     public List<PecaDTO> listarTodas() {
-        return repository.findAll().stream().map(PecaMapper::paraDTO).toList();
+        return repository.findAllByOrderByNomeAsc().stream().map(mapper::paraDTO).toList();
     }
 
     public PecaDTO buscarPorCodigo(String codigo) {
         Peca peca = repository.findById(codigo)
                 .orElseThrow(() -> new PecaNaoEncontradaException(codigo));
-        return PecaMapper.paraDTO(peca);
+        return mapper.paraDTO(peca);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public PecaDTO cadastrar(PecaDTO dto) {
         validar(dto);
-        Peca peca = PecaMapper.paraEntidade(dto);
+        Peca peca = mapper.paraEntidade(dto);
         LocalDateTime agora = LocalDateTime.now().withNano(0);
-        peca.setCodigo(UUID.randomUUID().toString());
+        peca.setCodigo(null);
         peca.setDataCadastro(agora);
         peca.setDataAtualizacao(agora);
-        return PecaMapper.paraDTO(repository.save(peca));
+        return mapper.paraDTO(repository.save(peca));
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public PecaDTO atualizar(String codigo, PecaDTO dto) {
         validar(dto);
-        if (repository.findById(codigo).isEmpty()) {
-            throw new PecaNaoEncontradaException(codigo);
-        }
-        Peca peca = PecaMapper.paraEntidade(dto);
+        Peca anterior = repository.findById(codigo)
+                .orElseThrow(() -> new PecaNaoEncontradaException(codigo));
+        Peca peca = mapper.paraEntidade(dto);
         peca.setCodigo(codigo);
+        peca.setDataCadastro(anterior.getDataCadastro());
         peca.setDataAtualizacao(LocalDateTime.now().withNano(0));
-        repository.update(codigo, peca);
+        repository.save(peca);
         return buscarPorCodigo(codigo);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public void excluir(String codigo) {
-        if (!repository.deleteById(codigo)) {
+        if (!repository.existsById(codigo)) {
             throw new PecaNaoEncontradaException(codigo);
         }
+        repository.deleteById(codigo);
     }
 
     private void validar(PecaDTO dto) {

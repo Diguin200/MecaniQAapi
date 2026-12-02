@@ -5,9 +5,10 @@ import desenvolvimento.mecaniqa_api.dto.OrdemServicoDTO;
 import desenvolvimento.mecaniqa_api.model.OrdemServico;
 import desenvolvimento.mecaniqa_api.builder.OrdemServicoBuilder;
 
+@org.springframework.stereotype.Component
 public class OrdemServicoMapper {
 
-    public static OrdemServicoDTO paraDTO(OrdemServico ordem) {
+    public OrdemServicoDTO paraDTO(OrdemServico ordem) {
         return new OrdemServicoDTO(
                 ordem.getId(),
                 ordem.getDescricao(),
@@ -16,7 +17,7 @@ public class OrdemServicoMapper {
         );
     }
 
-    public static OrdemServico paraEntidade(OrdemServicoDTO dto) {
+    public OrdemServico paraEntidade(OrdemServicoDTO dto) {
         return new OrdemServicoBuilder()
                 .id(dto.getId())
                 .descricao(dto.getDescricao())

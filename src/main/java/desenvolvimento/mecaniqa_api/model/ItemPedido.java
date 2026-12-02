@@ -1,9 +1,28 @@
 
 package desenvolvimento.mecaniqa_api.model;
 
-public class ItemPedido {
+import jakarta.persistence.*;
 
+@Entity
+@Table(name = "item_pedido")
+public class ItemPedido {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "pedido_id", nullable = false)
+    private PedidoPecas pedido;
+
+    protected ItemPedido() {}
+
+    void setPedido(PedidoPecas pedido) { this.pedido = pedido; }
+
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "peca_codigo", nullable = false)
     private Peca peca;
+    @Column(nullable = false)
     private int quantidade;
 
     public ItemPedido(Peca peca, int quantidade) {

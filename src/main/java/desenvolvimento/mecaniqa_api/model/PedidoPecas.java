@@ -1,14 +1,27 @@
 
 package desenvolvimento.mecaniqa_api.model;
 
+import jakarta.persistence.*;
+
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@Table(name = "pedido_pecas")
 public class PedidoPecas {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Enumerated(EnumType.STRING)
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.VARCHAR)
+    @Column(nullable = false, length = 30)
     private StatusPedidoPecas status;
+    @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id ASC")
     private List<ItemPedido> itens;
+
+    protected PedidoPecas() { this(null); }
 
     public PedidoPecas(Long id) {
         this.id = id;
@@ -21,6 +34,7 @@ public class PedidoPecas {
         this.id = id;
         this.status = status;
         this.itens = new ArrayList<>(itens);
+        this.itens.forEach(item -> item.setPedido(this));
     }
 
     public void adicionarItem(ItemPedido item) {
@@ -34,6 +48,7 @@ public class PedidoPecas {
             throw new IllegalArgumentException("O item é obrigatório.");
         }
 
+        item.setPedido(this);
         itens.add(item);
     }
 

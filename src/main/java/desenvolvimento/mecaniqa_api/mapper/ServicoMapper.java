@@ -4,9 +4,10 @@ package desenvolvimento.mecaniqa_api.mapper;
 import desenvolvimento.mecaniqa_api.dto.ServicoDTO;
 import desenvolvimento.mecaniqa_api.model.Servico;
 
+@org.springframework.stereotype.Component
 public class ServicoMapper {
 
-    public static ServicoDTO paraDTO(Servico servico) {
+    public ServicoDTO paraDTO(Servico servico) {
         ServicoDTO dto = new ServicoDTO();
 
         dto.setCodigo(servico.getCodigo());
@@ -20,7 +21,7 @@ public class ServicoMapper {
         return dto;
     }
 
-    public static Servico paraEntidade(ServicoDTO dto) {
+    public Servico paraEntidade(ServicoDTO dto) {
         Servico servico = new Servico();
 
         servico.setCodigo(dto.getCodigo());

@@ -8,9 +8,10 @@ import desenvolvimento.mecaniqa_api.model.PedidoPecas;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@org.springframework.stereotype.Component
 public class PedidoPecasMapper {
 
-    public static PedidoPecasDTO paraDTO(PedidoPecas pedido) {
+    public PedidoPecasDTO paraDTO(PedidoPecas pedido) {
         List<ItemPedidoDTO> itens = pedido.getItens().stream()
                 .map(item -> new ItemPedidoDTO(
                         item.getPeca().getCodigo(),

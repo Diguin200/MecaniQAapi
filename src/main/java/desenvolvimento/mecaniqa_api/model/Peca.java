@@ -1,22 +1,42 @@
 
 package desenvolvimento.mecaniqa_api.model;
 
+import jakarta.persistence.*;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "peca")
 public class Peca {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(length = 36)
     private String codigo;
+    @Column(name = "codigo_barras", length = 50)
     private String codigoBarras;
+    @Column(nullable = false, length = 150)
     private String nome;
+    @Column(length = 150)
     private String fornecedor;
+    @Column(nullable = false)
     private int quantidadeEstoque;
+    @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal precoCusto;
+    @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal precoVenda;
+    @Column(nullable = false, updatable = false)
     private LocalDateTime dataCadastro;
+    @Column(nullable = false)
     private LocalDateTime dataAtualizacao;
+    @Column(length = 30)
     private String tamanho;
+    @Column(length = 30)
     private String cor;
+    @Enumerated(EnumType.STRING)
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.VARCHAR)
+    @Column(nullable = false, length = 30)
     private CategoriaPeca categoria;
 
     public Peca() {

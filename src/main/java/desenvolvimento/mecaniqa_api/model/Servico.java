@@ -1,16 +1,28 @@
 
 package desenvolvimento.mecaniqa_api.model;
 
+import jakarta.persistence.*;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "servico")
 public class Servico {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(length = 36)
     private String codigo;
+    @Column(nullable = false, length = 150)
     private String nome;
+    @Column(nullable = false)
     private int duracaoEstimadaMinutos; 
+    @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal custoTabela;
+    @Column(nullable = false, updatable = false)
     private LocalDateTime dataCadastro;
+    @Column(nullable = false)
     private LocalDateTime dataAtualizacao;
 
     public Servico() {

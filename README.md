@@ -1,6 +1,6 @@
 # MecaniQA API
 
-Projeto da **MecâniQA Tech** — Desenvolvimento Back-end, Etapa 3: persistência de dados com JDBC, arquitetura em camadas e desenvolvimento de uma API REST.
+Projeto da **MecâniQA Tech** — Desenvolvimento Back-end, Etapa 4: migração para Spring Data JPA, arquitetura em camadas e desenvolvimento de uma API REST.
 
 ## Contexto
 
@@ -9,7 +9,7 @@ A MecâniQA Tech é uma startup voltada ao desenvolvimento de soluções tecnol�
 Nesta etapa, o projeto contempla:
 
 - Desenvolvimento da API com **Java 21 e Spring Boot**;
-- Persistência de dados em **MySQL**, utilizando JDBC puro, sem JPA, Hibernate ou outros ORMs;
+- Persistência de dados em **MySQL**, utilizando Spring Data JPA e Hibernate;
 - Separação de responsabilidades por meio de arquitetura em camadas;
 - Utilização de DTOs e Mappers para transferência e conversão de dados;
 - Validação de dados, regras de negócio e tratamento de exceções personalizadas;
@@ -22,7 +22,7 @@ Nesta etapa, o projeto contempla:
 | Java 21 | Linguagem de desenvolvimento |
 | Spring Boot | Desenvolvimento da API REST |
 | MySQL | Banco de dados relacional |
-| JDBC | Comunicação direta com o banco de dados |
+| Spring Data JPA / Hibernate | Persistência ORM |
 | Maven | Gerenciamento de dependências e build |
 | JSON | Formato de troca de dados |
 | Git e GitHub | Controle de versão |
@@ -54,19 +54,20 @@ flowchart TD
     B --> C[Service]
     C --> D[Repository]
     D --> E[(MySQL)]
-    D -.-> F[ResultSetMapper]
-    B -.-> G[DTO e Mapper]
+    D -.-> F[Hibernate / Entidades JPA]
+    C -.-> G[DTO e Mapper]
+    B -.-> H[GlobalExceptionHandler]
 ```
 
 | Componente | Responsabilidade |
 | --- | --- |
 | Controller | Receber requisições, trabalhar com DTOs e retornar respostas HTTP |
 | Service | Validar dados, executar regras de negócio e realizar cálculos |
-| Repository | Executar operações SQL utilizando JDBC |
+| Repository | Persistir entidades via JpaRepository |
 | Mapper | Converter objetos de domínio em DTOs e vice-versa |
-| ResultSetMapper | Converter resultados das consultas SQL em objetos Java |
+| Entidades JPA | Mapear tabelas e relacionamentos |
 | Exception | Representar erros específicos da aplicação |
-| Config | Gerenciar a criação de conexões com o banco de dados |
+| Spring IoC | Gerenciar beans e injeção de dependências |
 
 ## Funcionalidades
 
@@ -88,9 +89,7 @@ Criação e consulta de pedidos, inclusão de itens, cálculo do valor total, al
 
 ## Persistência de dados
 
-A comunicação com o MySQL é realizada por meio de JDBC. A classe `ConnectionFactory` utiliza `DriverManager` para estabelecer conexões com o banco de dados.
-
-A camada de persistência utiliza a interface genérica `Repository<T, ID>` e implementações específicas para as operações SQL de inclusão, consulta, atualização e exclusão. Os `ResultSetMapper` convertem os resultados das consultas em objetos do domínio.
+A persistência utiliza interfaces `JpaRepository`, entidades `@Entity` e relacionamentos `@OneToMany` e `@ManyToOne`. Peças e serviços preservam UUIDs String; ordens, pedidos e itens usam Long com IDENTITY. Os serviços utilizam `@Transactional` e os mappers são componentes injetados por construtor. O `GlobalExceptionHandler` centraliza erros HTTP 400, 404, 409 e 500. A migração foi gerada com IA (ChatGPT), preservando os DTOs e rotas da OAT 3.
 
 O script `database/mecaniqa.sql` disponibiliza a estrutura e os dados iniciais necessários à aplicação.
 
@@ -113,7 +112,7 @@ Em um terminal compatível com redirecionamento de entrada, como CMD ou Bash:
 mysql -u root -p < database/mecaniqa.sql
 ```
 
-Alternativamente, execute o script SQL pelo MySQL Workbench.
+Alternativamente, execute o script SQL pelo MySQL Workbench. **Atenção:** o script contém DROP TABLE e apaga dados existentes. Use apenas em banco de testes ou após backup. Se o banco da OAT 3 já existe, não é necessário executar novamente.
 
 ### 3. Configurar a conexão
 
@@ -188,7 +187,7 @@ A API utiliza a porta **8081**. URL base: `http://localhost:8081/api`.
 
 ## Tratamento de exceções
 
-O tratamento de erros utiliza exceções personalizadas, como `DadosInvalidosException` e `PecaNaoEncontradaException`, e blocos `try/catch` nos Controllers para retornar os códigos HTTP adequados.
+O tratamento de erros utiliza exceções personalizadas, como `DadosInvalidosException` e `PecaNaoEncontradaException`, e um `GlobalExceptionHandler` com `@RestControllerAdvice` para retornar os códigos HTTP adequados.
 
 | Código HTTP | Significado |
 | --- | --- |

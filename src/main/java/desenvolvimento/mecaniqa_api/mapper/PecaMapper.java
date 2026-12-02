@@ -4,9 +4,10 @@ package desenvolvimento.mecaniqa_api.mapper;
 import desenvolvimento.mecaniqa_api.dto.PecaDTO;
 import desenvolvimento.mecaniqa_api.model.Peca;
 
+@org.springframework.stereotype.Component
 public class PecaMapper {
 
-    public static PecaDTO paraDTO(Peca peca) {
+    public PecaDTO paraDTO(Peca peca) {
         PecaDTO dto = new PecaDTO();
 
         dto.setCodigo(peca.getCodigo());
@@ -25,7 +26,7 @@ public class PecaMapper {
         return dto;
     }
 
-    public static Peca paraEntidade(PecaDTO dto) {
+    public Peca paraEntidade(PecaDTO dto) {
         Peca peca = new Peca();
 
         peca.setCodigo(dto.getCodigo());

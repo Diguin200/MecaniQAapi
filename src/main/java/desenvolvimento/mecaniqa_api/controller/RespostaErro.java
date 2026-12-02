@@ -4,7 +4,7 @@ import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-/** Monta a resposta de erro devolvida pelos controllers nos blocos catch. */
+/** Monta a resposta padronizada de erro da API. */
 final class RespostaErro {
 
     private RespostaErro() {

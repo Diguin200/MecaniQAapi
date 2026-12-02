@@ -1,12 +1,25 @@
 
 package desenvolvimento.mecaniqa_api.model;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "ordem_servico")
 public class OrdemServico {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(nullable = false, length = 255)
     private String descricao;
+    @Column(nullable = false, length = 150)
     private String nomeCliente;
+    @Enumerated(EnumType.STRING)
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.VARCHAR)
+    @Column(nullable = false, length = 30)
     private StatusOrdemServico status;
+
+    protected OrdemServico() {}
 
     public OrdemServico(
             Long id,
