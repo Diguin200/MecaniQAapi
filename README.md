@@ -1,42 +1,262 @@
 # MecaniQA API
 
-API REST em Spring Boot (Java 21) para a MecaniQA. Etapa 3: persistência em **MySQL** com **JDBC puro**
-(sem JPA/Hibernate/ORM), Mappers de ResultSet, exceções customizadas e camada Service.
+Projeto da **MecâniQA Tech** — Desenvolvimento Back-end, Etapa 3: persistência de dados com JDBC, arquitetura em camadas e desenvolvimento de uma API REST.
 
-## Arquitetura
+## Contexto
 
+A MecâniQA Tech é uma startup voltada ao desenvolvimento de soluções tecnológicas para oficinas mecânicas. A MecaniQA API tem como objetivo centralizar o gerenciamento de peças, serviços, ordens de serviço e pedidos de peças, disponibilizando recursos por meio de uma API REST.
+
+Nesta etapa, o projeto contempla:
+
+- Desenvolvimento da API com **Java 21 e Spring Boot**;
+- Persistência de dados em **MySQL**, utilizando JDBC puro, sem JPA, Hibernate ou outros ORMs;
+- Separação de responsabilidades por meio de arquitetura em camadas;
+- Utilização de DTOs e Mappers para transferência e conversão de dados;
+- Validação de dados, regras de negócio e tratamento de exceções personalizadas;
+- Disponibilização de endpoints HTTP para gerenciamento dos recursos da oficina.
+
+## Tecnologias utilizadas
+
+| Tecnologia | Finalidade |
+| --- | --- |
+| Java 21 | Linguagem de desenvolvimento |
+| Spring Boot | Desenvolvimento da API REST |
+| MySQL | Banco de dados relacional |
+| JDBC | Comunicação direta com o banco de dados |
+| Maven | Gerenciamento de dependências e build |
+| JSON | Formato de troca de dados |
+| Git e GitHub | Controle de versão |
+
+## Estrutura do repositório
+
+```text
+.
+├── .mvn/wrapper/          # Maven Wrapper
+├── apresentacoes/         # Materiais de apresentação
+├── database/
+│   └── mecaniqa.sql       # Inicialização do banco de dados
+├── src/                   # Código-fonte da aplicação
+├── .gitattributes
+├── .gitignore
+├── mvnw                   # Maven Wrapper (Linux/macOS)
+├── mvnw.cmd               # Maven Wrapper (Windows)
+├── pom.xml                # Configuração e dependências Maven
+└── README.md              # Documentação do projeto
 ```
-Controller (DTOs + try/catch)  ->  Service (regras de negócio)  ->  Repository (JDBC + SQL manual)  ->  MySQL
+
+## Arquitetura da aplicação
+
+A aplicação adota uma arquitetura em camadas, permitindo separar a comunicação HTTP, as regras de negócio e a persistência de dados.
+
+```mermaid
+flowchart TD
+    A[Cliente HTTP] --> B[Controller]
+    B --> C[Service]
+    C --> D[Repository]
+    D --> E[(MySQL)]
+    D -.-> F[ResultSetMapper]
+    B -.-> G[DTO e Mapper]
 ```
 
-- `controller/`  recebe DTOs, chama o Service e devolve o status HTTP (tratamento manual com try/catch).
-- `service/`     validações, cálculos (valor total do pedido) e comunicação com os repositórios.
-- `repository/`  interface genérica `Repository<T, ID>` + implementações JDBC (`INSERT/SELECT/UPDATE/DELETE` na mão).
-- `mapper/`      `*ResultSetMapper` (ResultSet -> modelo) e `*Mapper` (modelo <-> DTO).
-- `exception/`   exceções customizadas (`DadosInvalidosException`, `PecaNaoEncontradaException`, ...).
-- `config/`      `ConnectionFactory` (conexões via `DriverManager`).
+| Componente | Responsabilidade |
+| --- | --- |
+| Controller | Receber requisições, trabalhar com DTOs e retornar respostas HTTP |
+| Service | Validar dados, executar regras de negócio e realizar cálculos |
+| Repository | Executar operações SQL utilizando JDBC |
+| Mapper | Converter objetos de domínio em DTOs e vice-versa |
+| ResultSetMapper | Converter resultados das consultas SQL em objetos Java |
+| Exception | Representar erros específicos da aplicação |
+| Config | Gerenciar a criação de conexões com o banco de dados |
 
-## Como executar
+## Funcionalidades
 
-1. Crie o banco e os dados iniciais: `mysql -u root -p < database/mecaniqa.sql`
-2. Ajuste o acesso ao MySQL (variáveis `DB_URL`, `DB_USER`, `DB_PASSWORD` ou `application.properties`).
-3. Rode: `./mvnw spring-boot:run` (porta **8081**).
+### Peças
 
-## Endpoints
+Cadastro, consulta, atualização e exclusão de peças.
 
-| Recurso | Rotas |
-|---|---|
-| Peças | `GET/POST /api/pecas`, `GET/PUT/DELETE /api/pecas/{codigo}` |
-| Serviços | `GET/POST /api/servicos`, `GET/PUT/DELETE /api/servicos/{codigo}` |
-| Ordens de serviço | `GET/POST /api/ordens-servico`, `GET/DELETE /api/ordens-servico/{id}`, `PATCH /api/ordens-servico/{id}/status` |
-| Pedidos de peças | `GET/POST /api/pedidos-pecas`, `GET/DELETE /api/pedidos-pecas/{id}`, `POST /api/pedidos-pecas/{id}/itens`, `PATCH /api/pedidos-pecas/{id}/status` |
+### Serviços
 
-Status HTTP: `200/201/204` sucesso, `400` dados inválidos, `404` não encontrado, `409` regra de negócio, `500` erro de banco.
+Cadastro, consulta, atualização e exclusão de serviços oferecidos pela oficina.
 
-## Exemplo (PowerShell)
+### Ordens de serviço
+
+Criação, consulta, exclusão e atualização do status das ordens de serviço.
+
+### Pedidos de peças
+
+Criação e consulta de pedidos, inclusão de itens, cálculo do valor total, alteração de status e exclusão de pedidos.
+
+## Persistência de dados
+
+A comunicação com o MySQL é realizada por meio de JDBC. A classe `ConnectionFactory` utiliza `DriverManager` para estabelecer conexões com o banco de dados.
+
+A camada de persistência utiliza a interface genérica `Repository<T, ID>` e implementações específicas para as operações SQL de inclusão, consulta, atualização e exclusão. Os `ResultSetMapper` convertem os resultados das consultas em objetos do domínio.
+
+O script `database/mecaniqa.sql` disponibiliza a estrutura e os dados iniciais necessários à aplicação.
+
+## Como rodar — Ambiente local
+
+Pré-requisitos: Java 21, MySQL em execução e Git. O Maven Wrapper incluído no projeto permite executar o build sem instalar o Maven separadamente.
+
+### 1. Clonar o repositório
+
+```bash
+git clone https://github.com/Diguin200/MecaniQAapi.git
+cd MecaniQAapi
+```
+
+### 2. Inicializar o banco de dados
+
+Em um terminal compatível com redirecionamento de entrada, como CMD ou Bash:
+
+```bash
+mysql -u root -p < database/mecaniqa.sql
+```
+
+Alternativamente, execute o script SQL pelo MySQL Workbench.
+
+### 3. Configurar a conexão
+
+Ajuste as credenciais no `application.properties` ou configure as variáveis de ambiente abaixo:
+
+| Variável | Descrição |
+| --- | --- |
+| `DB_URL` | URL JDBC do banco MySQL |
+| `DB_USER` | Usuário do banco |
+| `DB_PASSWORD` | Senha do banco |
+
+Não versione credenciais reais no GitHub.
+
+### 4. Executar a aplicação
+
+Windows (PowerShell):
 
 ```powershell
-# item com o código de uma peça existente (veja database/mecaniqa.sql)
-$body = @{ codigoPeca = "11111111-1111-1111-1111-111111111111"; quantidade = 2 } | ConvertTo-Json
-Invoke-RestMethod -Uri "http://localhost:8081/api/pedidos-pecas/1/itens" -Method Post -ContentType "application/json" -Body $body
+.\mvnw.cmd spring-boot:run
 ```
+
+Linux/macOS:
+
+```bash
+./mvnw spring-boot:run
+```
+
+A API utiliza a porta **8081**. URL base: `http://localhost:8081/api`.
+
+## Endpoints da API
+
+### Peças
+
+| Método | Endpoint | Descrição |
+| --- | --- | --- |
+| GET | `/api/pecas` | Listar peças |
+| GET | `/api/pecas/{codigo}` | Consultar peça |
+| POST | `/api/pecas` | Cadastrar peça |
+| PUT | `/api/pecas/{codigo}` | Atualizar peça |
+| DELETE | `/api/pecas/{codigo}` | Excluir peça |
+
+### Serviços
+
+| Método | Endpoint | Descrição |
+| --- | --- | --- |
+| GET | `/api/servicos` | Listar serviços |
+| GET | `/api/servicos/{codigo}` | Consultar serviço |
+| POST | `/api/servicos` | Cadastrar serviço |
+| PUT | `/api/servicos/{codigo}` | Atualizar serviço |
+| DELETE | `/api/servicos/{codigo}` | Excluir serviço |
+
+### Ordens de serviço
+
+| Método | Endpoint | Descrição |
+| --- | --- | --- |
+| GET | `/api/ordens-servico` | Listar ordens |
+| GET | `/api/ordens-servico/{id}` | Consultar ordem |
+| POST | `/api/ordens-servico` | Criar ordem |
+| DELETE | `/api/ordens-servico/{id}` | Excluir ordem |
+| PATCH | `/api/ordens-servico/{id}/status` | Alterar status |
+
+### Pedidos de peças
+
+| Método | Endpoint | Descrição |
+| --- | --- | --- |
+| GET | `/api/pedidos-pecas` | Listar pedidos |
+| GET | `/api/pedidos-pecas/{id}` | Consultar pedido |
+| POST | `/api/pedidos-pecas` | Criar pedido |
+| DELETE | `/api/pedidos-pecas/{id}` | Excluir pedido |
+| POST | `/api/pedidos-pecas/{id}/itens` | Adicionar item |
+| PATCH | `/api/pedidos-pecas/{id}/status` | Alterar status |
+
+## Tratamento de exceções
+
+O tratamento de erros utiliza exceções personalizadas, como `DadosInvalidosException` e `PecaNaoEncontradaException`, e blocos `try/catch` nos Controllers para retornar os códigos HTTP adequados.
+
+| Código HTTP | Significado |
+| --- | --- |
+| 200 | Operação realizada com sucesso |
+| 201 | Recurso criado |
+| 204 | Sucesso sem conteúdo de resposta |
+| 400 | Dados inválidos |
+| 404 | Recurso não encontrado |
+| 409 | Conflito com regra de negócio |
+| 500 | Erro interno ou de banco de dados |
+
+## Validação rápida
+
+Com a aplicação em execução, consulte os recursos pelo PowerShell:
+
+```powershell
+Invoke-RestMethod -Uri "http://localhost:8081/api/pecas"
+Invoke-RestMethod -Uri "http://localhost:8081/api/servicos"
+Invoke-RestMethod -Uri "http://localhost:8081/api/ordens-servico"
+Invoke-RestMethod -Uri "http://localhost:8081/api/pedidos-pecas"
+```
+
+### Exemplo — Adicionar uma peça ao pedido
+
+Utilize o código de uma peça existente e o ID de um pedido previamente cadastrado. O exemplo considera o pedido de ID 1 e uma peça dos dados iniciais.
+
+```json
+{
+  "codigoPeca": "11111111-1111-1111-1111-111111111111",
+  "quantidade": 2
+}
+```
+
+```powershell
+$body = @{
+    codigoPeca = "11111111-1111-1111-1111-111111111111"
+    quantidade = 2
+} | ConvertTo-Json
+
+Invoke-RestMethod -Uri "http://localhost:8081/api/pedidos-pecas/1/itens" `
+    -Method Post -ContentType "application/json" -Body $body
+```
+
+## Build e testes
+
+Para executar a etapa de testes configurada pelo Maven e gerar o pacote da aplicação, utilize:
+
+```powershell
+.\mvnw.cmd test
+.\mvnw.cmd clean package
+```
+
+No Linux/macOS, substitua `.\mvnw.cmd` por `./mvnw`.
+
+## Conceitos aplicados
+
+- Programação orientada a objetos;
+- Interfaces e generics;
+- Separação de responsabilidades;
+- Padrões Repository, DTO e Mapper;
+- Operações CRUD e consultas SQL;
+- Comunicação REST e códigos de resposta HTTP;
+- Tratamento de exceções e validação de regras de negócio.
+
+## Considerações finais
+
+O projeto integra conceitos de desenvolvimento back-end, orientação a objetos e persistência relacional em uma solução voltada à gestão de oficinas mecânicas. A arquitetura em camadas favorece a manutenção e a evolução da aplicação, mantendo as responsabilidades de cada componente separadas.
+
+---
+
+**MecâniQA Tech — MecaniQA API**
